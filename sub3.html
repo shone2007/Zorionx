@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arabidopsis Spaceflight Research</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000000;
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        .shooting-star {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, #fff, transparent);
+            animation: shoot 3s linear infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        @keyframes shoot {
+            0% {
+                transform: translateX(0) translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(-500px) translateY(300px);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 50px 20px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            margin-bottom: 40px;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.2), 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #00ffff, #00ff88, #00ffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(0, 255, 255, 0.5);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            color: #00ffaa;
+            margin-top: 15px;
+            text-shadow: 0 0 10px rgba(0, 255, 170, 0.5);
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .category-card {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 35px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            border: 2px solid rgba(0, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(0, 255, 170, 0.1));
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .category-card::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(0, 255, 255, 0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .category-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 255, 255, 0.4), 0 0 40px rgba(0, 255, 255, 0.2);
+            border-color: rgba(0, 255, 255, 0.6);
+        }
+
+        .category-card:hover::before {
+            opacity: 1;
+        }
+
+        .category-card:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .category-icon {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            display: block;
+            position: relative;
+            z-index: 1;
+            filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.5));
+            transition: transform 0.4s;
+        }
+
+        .category-card:hover .category-icon {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .category-title {
+            font-size: 1.6em;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .category-desc {
+            color: #88ffdd;
+            font-size: 1em;
+            position: relative;
+            z-index: 1;
+            line-height: 1.6;
+        }
+
+        .search-container {
+            margin-top: 35px;
+            text-align: center;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 700px;
+            padding: 18px 30px;
+            font-size: 1.15em;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 50px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #00ffff;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.4), inset 0 0 20px rgba(0, 255, 255, 0.1);
+            background: rgba(0, 20, 20, 0.8);
+        }
+
+        .search-box::placeholder {
+            color: rgba(0, 255, 255, 0.5);
+        }
+
+        /* Slideshow Styles */
+        .slideshow-section {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+
+        .slideshow-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .slideshow-header h2 {
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #00ffff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .slideshow-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.2);
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .slide iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #ffffff;
+        }
+
+        .slide-controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        .control-btn {
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 255, 255, 0.2);
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            border-radius: 50%;
+            color: #00ffff;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-btn:hover {
+            background: rgba(0, 255, 255, 0.4);
+            border-color: #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+            transform: scale(1.1);
+        }
+
+        .slide-indicators {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 10;
+        }
+
+        .indicator {
+            width: 12px;
+            height: 12px;
+            background: rgba(0, 255, 255, 0.3);
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .indicator.active {
+            background: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.8);
+            transform: scale(1.3);
+        }
+
+        .indicator:hover {
+            background: rgba(0, 255, 255, 0.6);
+            transform: scale(1.2);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #00ff88;
+            margin-top: 80px;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 1024px) {
+            h1 {
+                font-size: 3em;
+            }
+
+            .category-card {
+                padding: 60px 40px;
+            }
+
+            .category-icon {
+                font-size: 6em;
+            }
+
+            .category-title {
+                font-size: 2.5em;
+            }
+
+            .slideshow-container {
+                height: 500px;
+            }
+
+            .slideshow-header h2 {
+                font-size: 2em;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2em;
+            }
+
+            .subtitle {
+                font-size: 1.2em;
+            }
+
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .category-card {
+                padding: 50px 30px;
+            }
+
+            .category-icon {
+                font-size: 5em;
+            }
+
+            .category-title {
+                font-size: 2em;
+            }
+
+            .category-desc {
+                font-size: 1.2em;
+            }
+
+            .slideshow-container {
+                height: 400px;
+            }
+
+            .slideshow-header h2 {
+                font-size: 1.8em;
+            }
+
+            .control-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+
+    <div class="container">
+        <header>
+            <h1>NASA Plant Biology Research</h1>
+            <p class="subtitle">Model Organism Studies in Space</p>
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="Search Arabidopsis experiments..." id="searchBox">
+            </div>
+        </header>
+
+        <div class="categories-grid" id="categoriesGrid">
+            <div class="category-card" onclick="navigateToResearch('meta-analysis')">
+                <span class="category-icon">📊</span>
+                <h2 class="category-title">Arabidopsis Spaceflight Meta-Analysis</h2>
+                <p class="category-desc">Transcriptomic insights from 15 NASA GeneLab experiments</p>
+            </div>
+
+            <div class="category-card" onclick="navigateToResearch('reference-atlas')">
+                <span class="category-icon">🗺️</span>
+                <h2 class="category-title">Arabidopsis Spaceflight Reference Atlas</h2>
+                <p class="category-desc">Meta-analysis of 61 studies on plant transcriptome responses to spaceflight</p>
+            </div>
+            
+            <div class="category-card" onclick="navigateToResearch('lettuce-dashboard')">
+                <span class="category-icon">🌿</span>
+                <h2 class="category-title">ISS Lettuce Study Dashboard</h2>
+                <p class="category-desc">Real-time monitoring and analysis of lettuce growth on the International Space Station</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slideshow Section -->
+    <div class="slideshow-section">
+        <div class="slideshow-header">
+            <h2>Featured Research Studies</h2>
+        </div>
+        
+        <div class="slideshow-container">
+            <div class="slide active">
+                <iframe src="wc7.html" loading="eager" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
+            </div>
+            <div class="slide">
+                <iframe src="wc8.html" loading="eager" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
+            </div>
+            <div class="slide">
+                <iframe src="wc9.html" loading="eager" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
+            </div>
+            <div class="slide">
+                <iframe src="wc10.html" loading="eager" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
+            </div>
+            <div class="slide">
+                <iframe src="wc11.html" loading="eager" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
+            </div>
+
+            <div class="slide-indicators">
+                <div class="indicator active" onclick="goToSlide(0)"></div>
+                <div class="indicator" onclick="goToSlide(1)"></div>
+                <div class="indicator" onclick="goToSlide(2)"></div>
+                <div class="indicator" onclick="goToSlide(3)"></div>
+                <div class="indicator" onclick="goToSlide(4)"></div>
+            </div>
+
+            <div class="slide-controls">
+                <button class="control-btn" onclick="changeSlide(-1)">‹</button>
+                <button class="control-btn" onclick="changeSlide(1)">›</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Advancing Plant Science for Space Exploration | NASA Life Sciences Data Repository</p>
+    </footer>
+
+    <script>
+        // Create stars background
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 200;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const size = Math.random() * 3;
+                const delay = Math.random() * 3;
+                
+                star.style.left = `${x}%`;
+                star.style.top = `${y}%`;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.animationDelay = `${delay}s`;
+                
+                starsContainer.appendChild(star);
+            }
+            
+            // Add shooting stars
+            for (let i = 0; i < 5; i++) {
+                const shootingStar = document.createElement('div');
+                shootingStar.classList.add('shooting-star');
+                
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const delay = Math.random() * 10;
+                const duration = 2 + Math.random() * 2;
+                
+                shootingStar.style.left = `${x}%`;
+                shootingStar.style.top = `${y}%`;
+                shootingStar.style.animationDelay = `${delay}s`;
+                shootingStar.style.animationDuration = `${duration}s`;
+                
+                starsContainer.appendChild(shootingStar);
+            }
+        }
+
+        // Search functionality
+        function setupSearch() {
+            const searchBox = document.getElementById('searchBox');
+            
+            searchBox.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const cards = document.querySelectorAll('.category-card');
+                
+                cards.forEach(card => {
+                    const title = card.querySelector('.category-title').textContent.toLowerCase();
+                    const desc = card.querySelector('.category-desc').textContent.toLowerCase();
+                    
+                    if (title.includes(searchTerm) || desc.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // Navigation function
+        function navigateToResearch(type) {
+            if (type === 'meta-analysis') {
+                window.location.href = "sub3code1.html";
+            } else if (type === 'reference-atlas') {
+                window.location.href = "sub3code2.html";
+            } else if (type === 'lettuce-dashboard') {
+                window.location.href = "sub3code3.html";
+            }
+        }
+
+        // Slideshow functionality
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const indicators = document.querySelectorAll('.indicator');
+        let slideInterval;
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                indicators[i].classList.remove('active');
+            });
+            
+            currentSlide = (index + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+            indicators[currentSlide].classList.add('active');
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+            resetInterval();
+        }
+
+        function goToSlide(index) {
+            showSlide(index);
+            resetInterval();
+        }
+
+        function autoSlide() {
+            slideInterval = setInterval(() => {
+                showSlide(currentSlide + 1);
+            }, 5000);
+        }
+
+        function resetInterval() {
+            clearInterval(slideInterval);
+            autoSlide();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            createStars();
+            setupSearch();
+            autoSlide();
+        });
+    </script>
+</body>
+</html>
